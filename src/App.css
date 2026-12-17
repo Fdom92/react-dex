@@ -1,0 +1,417 @@
+.app {
+  /* alto aproximado de la cabecera en una fila; lo usa el panel de detalle */
+  --header-height: 76px;
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: 0 16px 24px;
+}
+
+.app-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  /* se queda pegada arriba al hacer scroll; el fondo tapa las tarjetas
+     que pasan por debajo y z-index la pone por encima de ellas */
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  margin-bottom: 8px;
+  padding: 16px 0;
+  background: #1b1b1f;
+}
+
+.app-header h1 {
+  margin: 0;
+  color: #ffcb05;
+}
+
+.app-content {
+  display: grid;
+  grid-template-columns: 1fr 300px;
+  gap: 24px;
+  align-items: start;
+}
+
+@media (max-width: 760px) {
+  .app-content {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* Filtros */
+
+.filters {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+}
+
+.filters input[type='search'],
+.filters select {
+  padding: 8px 12px;
+  border: 1px solid #3a3a42;
+  border-radius: 8px;
+  background: #26262c;
+  color: inherit;
+  font: inherit;
+}
+
+.filters label {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  cursor: pointer;
+}
+
+/* Botón interruptor (ej: Shiny). Añadir is-active cuando está encendido */
+
+.toggle {
+  padding: 8px 14px;
+  border: 1px solid #3a3a42;
+  border-radius: 999px;
+  background: #26262c;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+  transition: background 0.15s, border-color 0.15s, color 0.15s;
+}
+
+.toggle:hover {
+  border-color: #ffcb05;
+}
+
+.toggle.is-active {
+  border-color: #ffcb05;
+  background: #ffcb05;
+  color: #1b1b1f;
+  font-weight: bold;
+}
+
+/* Hueco que pinta PokemonImage cuando el pokémon no tiene ninguna imagen.
+   El tamaño lo pone cada contexto (.card, .detail, .detail-evolutions),
+   igual que con los <img>. */
+
+.pokemon-image-missing {
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  border: 2px dashed #3a3a42;
+  border-radius: 12px;
+  color: #5c5c66;
+  font-size: 40px;
+  font-weight: bold;
+  line-height: 1;
+  user-select: none;
+}
+
+/* Lista */
+
+.list {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(130px, 1fr));
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 12px;
+  border: 2px solid transparent;
+  border-radius: 12px;
+  background: #26262c;
+  cursor: pointer;
+  transition: transform 0.15s, border-color 0.15s;
+}
+
+.card:hover {
+  transform: translateY(-3px);
+}
+
+.card.is-selected {
+  border-color: #ffcb05;
+}
+
+.card img,
+.card .pokemon-image-missing {
+  width: 96px;
+  height: 96px;
+  object-fit: contain;
+}
+
+.card-id {
+  font-size: 12px;
+  opacity: 0.5;
+}
+
+.card-name {
+  text-transform: capitalize;
+}
+
+.card-fav {
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  border: 0;
+  background: transparent;
+  color: #888;
+  font-size: 20px;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.card-fav.is-favorite {
+  color: #ffcb05;
+}
+
+/* Paginación */
+
+.pagination {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  margin-top: 24px;
+}
+
+.pagination button {
+  padding: 8px 14px;
+  border: 1px solid #3a3a42;
+  border-radius: 8px;
+  background: #26262c;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+
+.pagination button:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+/* Detalle */
+
+.detail {
+  position: sticky;
+  /* por debajo de la cabecera fija; si no cabe en pantalla, scroll propio */
+  top: calc(var(--header-height) + 8px);
+  max-height: calc(100vh - var(--header-height) - 24px);
+  overflow-y: auto;
+  padding: 20px;
+  border-radius: 12px;
+  background: #26262c;
+  text-align: center;
+}
+
+.detail img,
+.detail .pokemon-image-missing {
+  width: 200px;
+  height: 200px;
+  object-fit: contain;
+}
+
+.detail .pokemon-image-missing {
+  margin: 0 auto;
+  font-size: 80px;
+}
+
+.detail h2 {
+  margin: 8px 0;
+  text-transform: capitalize;
+}
+
+.detail-types {
+  display: flex;
+  justify-content: center;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.type {
+  padding: 2px 12px;
+  border-radius: 999px;
+  background: #777;
+  color: #fff;
+  font-size: 13px;
+  text-transform: capitalize;
+}
+
+.type-fire { background: #ee8130; }
+.type-water { background: #6390f0; }
+.type-grass { background: #5a9e3a; }
+.type-electric { background: #c9a50e; }
+.type-ice { background: #4fa9a5; }
+.type-fighting { background: #c22e28; }
+.type-poison { background: #a33ea1; }
+.type-ground { background: #b8923c; }
+.type-flying { background: #8a75d6; }
+.type-psychic { background: #f95587; }
+.type-bug { background: #8a9a1a; }
+.type-rock { background: #a38c21; }
+.type-ghost { background: #735797; }
+.type-dragon { background: #6f35fc; }
+.type-dark { background: #705746; }
+.type-steel { background: #7d7d98; }
+.type-fairy { background: #c2658d; }
+
+.detail-size {
+  opacity: 0.7;
+}
+
+.detail-stats {
+  display: grid;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: 13px;
+}
+
+.detail-stats li {
+  display: grid;
+  grid-template-columns: 110px 1fr 30px;
+  align-items: center;
+  gap: 8px;
+  text-align: left;
+}
+
+.detail-stats span:first-child {
+  text-transform: capitalize;
+  opacity: 0.7;
+}
+
+.detail-stats progress {
+  width: 100%;
+}
+
+/* Estados */
+
+.status {
+  padding: 32px 0;
+  text-align: center;
+  opacity: 0.7;
+}
+
+.status.is-error {
+  color: #ff6b6b;
+  opacity: 1;
+}
+
+.detail-evolutions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  margin: 16px 0 0;
+  padding: 0;
+  list-style: none;
+  font-size: 11px;
+  text-transform: capitalize;
+}
+
+.detail-evolutions img,
+.detail-evolutions .pokemon-image-missing {
+  display: block;
+  width: 48px;
+  height: 48px;
+  margin: 0 auto;
+}
+
+.detail-evolutions .pokemon-image-missing {
+  display: grid;
+  border-width: 1px;
+  border-radius: 8px;
+  font-size: 20px;
+}
+
+.detail-evolutions-arrow {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  opacity: 0.7;
+}
+
+.detail-evolutions-arrow span {
+  font-size: 20px;
+  line-height: 1;
+}
+
+.detail-evolutions-arrow small {
+  font-size: 10px;
+  text-transform: none;
+  white-space: nowrap;
+}
+
+/* Botón de cada evolución / forma: se ve como el contenido de antes, pero
+   es clicable y usable con teclado. Sin relleno ni negrita: la fila de tres
+   evoluciones cabe justa en el panel y cualquier ancho extra la parte. */
+
+.detail-evolutions-button {
+  display: block;
+  padding: 0;
+  border: 0;
+  border-radius: 8px;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-transform: inherit;
+  cursor: pointer;
+  transition: color 0.15s;
+}
+
+.detail-evolutions-button img,
+.detail-evolutions-button .pokemon-image-missing {
+  transition: transform 0.15s;
+}
+
+.detail-evolutions-button:hover {
+  color: #ffcb05;
+}
+
+.detail-evolutions-button:hover img,
+.detail-evolutions-button:hover .pokemon-image-missing {
+  transform: translateY(-3px) scale(1.1);
+}
+
+.detail-evolutions-button:focus-visible {
+  outline: 2px solid #ffcb05;
+  outline-offset: 2px;
+}
+
+/* La evolución que es el pokémon mostrado en el panel */
+.detail-evolutions-button.is-current {
+  color: #ffcb05;
+  cursor: default;
+}
+
+.detail-evolutions-button.is-current img,
+.detail-evolutions-button.is-current .pokemon-image-missing {
+  transform: none;
+}
+
+/* Formas alternativas (mega, gmax...) bajo la cadena de evoluciones.
+   El <ul> lleva las dos clases: 'detail-evolutions detail-forms'. */
+
+.detail-forms-title {
+  margin: 16px 0 0;
+  font-size: 12px;
+  font-weight: normal;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  opacity: 0.6;
+}
+
+.detail-forms {
+  gap: 8px;
+  margin-top: 8px;
+}
