@@ -35,6 +35,24 @@ const charmanderChain = {
   ],
 }
 
+const testChain = {
+  species: { name: 'charmander', url: 'https://pokeapi.co/api/v2/pokemon-species/4/' },
+  evolution_details: [],
+  evolves_to: [
+    {
+      species: { name: 'charmeleon', url: 'https://pokeapi.co/api/v2/pokemon-species/5/' },
+      evolution_details: [{ min_level: null, item: null, trigger: { name: 'level-up-15' } }],
+      evolves_to: [
+        {
+          species: { name: 'charizard', url: 'https://pokeapi.co/api/v2/pokemon-species/6/' },
+          evolution_details: [{ min_level: null, item: null, trigger: { name: 'level-up-35' } }],
+          evolves_to: [],
+        },
+      ],
+    },
+  ],
+}
+
 // Sin nivel: pichu evoluciona por amistad (la API lo da como level-up sin
 // min_level) y pikachu con una piedra.
 const pichuChain = {
@@ -151,11 +169,11 @@ describe('flattenChain', () => {
       expect(pikachu.label).toBe('level up')
     })
 
-    // TU TURNO: replace('-', ' ') solo cambia el PRIMER guion.
-    // Escribe un árbol con un objeto de dos guiones (item: { name: 'a-b-c' }),
-    // espera 'a b c' y mira si el test falla. Si falla, has encontrado un bug
-    // con un test: arréglalo en flattenChain y vuelve a pasarlo.
-    it.todo('quita todos los guiones de la etiqueta, no solo el primero')
+    it('quita todos los guiones de la etiqueta, no solo el primero', () => {
+      const charmeleon = flattenChain(testChain).find(ev => ev.name === 'charmeleon')
+
+      expect(charmeleon.label).toBe('level up 15')
+    })
   })
 })
 

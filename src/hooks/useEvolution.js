@@ -13,7 +13,7 @@ export function flattenChain(node) {
   const details = node.evolution_details[0]
   const label = details?.min_level
     ? `Nv. ${details.min_level}`
-    : details?.item?.name.replace('-', ' ') ?? details?.trigger?.name.replace('-', ' ') ?? null
+    : details?.item?.name.replaceAll('-', ' ') ?? details?.trigger?.name.replaceAll('-', ' ') ?? null
   const current = { id: getIdFromUrl(node.species.url), name: node.species.name, label }
 
   return [current, ...node.evolves_to.flatMap(flattenChain)]
