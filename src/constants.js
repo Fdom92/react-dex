@@ -8,8 +8,6 @@ export const TYPES = [
   'rock', 'ghost', 'dragon', 'dark', 'steel', 'fairy'
 ]
 
-// La lista de la API solo trae { name, url }.
-// El id va al final de la url: https://pokeapi.co/api/v2/pokemon/25/
 export const getIdFromUrl = (url) => Number(url.split('/').filter(Boolean).pop())
 
 export const getImageUrl = (id, shiny) => {

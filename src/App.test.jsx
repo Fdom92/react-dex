@@ -6,15 +6,6 @@ import { charizardRoutes, fireTypeResponse, makeListResponse, urls } from './tes
 import { mockFetch, mockFetchManual, mockIntersectionObserver, renderWithPokedex } from './test/helpers'
 import App from './App'
 
-// TESTS DE INTEGRACIÓN
-// Los demás archivos prueban cada pieza por separado. Aquí se monta la app
-// entera (con su proveedor) y se usa como una persona: escribir en el
-// buscador, marcar favoritos, abrir un pokémon. Solo se simula lo de fuera:
-// la red (fetch) y el scroll (IntersectionObserver).
-//
-// Son más lentos y, si fallan, dicen menos sobre dónde está el problema.
-// A cambio comprueban lo que los otros no pueden: que las piezas encajan.
-
 const routes = {
   [urls.list(0)]: makeListResponse(0),
   [urls.list(1)]: makeListResponse(1),
@@ -22,7 +13,6 @@ const routes = {
   ...charizardRoutes,
 }
 
-// Monta la app y espera a que llegue la primera página.
 async function renderApp({ fetchRoutes = routes } = {}) {
   const user = userEvent.setup()
   const io = mockIntersectionObserver()
@@ -33,8 +23,6 @@ async function renderApp({ fetchRoutes = routes } = {}) {
   return { user, io, fetchMock }
 }
 
-// Nombres de las tarjetas que hay en pantalla, en orden.
-// Se buscan por clase porque el panel de detalle también tiene listas.
 const cardNames = () => [...document.querySelectorAll('.card-name')].map(node => node.textContent)
 const card = (name) => [...document.querySelectorAll('.card')].find(node => within(node).queryByText(name))
 const star = (name) => within(card(name)).getByRole('button')
@@ -56,8 +44,6 @@ describe('App', () => {
       expect(within(detail()).getByText('Selecciona un pokemon')).toBeInTheDocument()
     })
 
-    // El bug del #21: el centinela se veía con la lista vacía y se pedía
-    // la página 1 antes de que llegara la 0.
     it('no pide la segunda página mientras carga la primera', () => {
       const io = mockIntersectionObserver()
       const calls = mockFetchManual()
@@ -78,7 +64,6 @@ describe('App', () => {
       await waitFor(() => expect(cardNames()).toEqual(['charmander', 'charmeleon', 'charizard']))
     })
 
-    // El toLowerCase que estaba en el lado equivocado.
     it('no distingue mayúsculas de minúsculas', async () => {
       const { user } = await renderApp()
 
@@ -95,7 +80,6 @@ describe('App', () => {
       await waitFor(() => expect(cardNames()).toEqual(['pidgey', 'pidgeotto', 'pidgeot']))
     })
 
-    // El debounce: el input responde al momento, la lista espera.
     it('el texto aparece en el input antes de que se filtre la lista', async () => {
       const { user } = await renderApp()
 
@@ -135,7 +119,6 @@ describe('App', () => {
       expect(fetchMock).toHaveBeenCalledWith(urls.type('fire'), expect.anything())
     })
 
-    // El bug de useFetch: al volver a "Todos" seguía filtrando por el último.
     it('al volver a "Todos los tipos" se ven todos otra vez', async () => {
       const { user } = await renderApp()
       await user.selectOptions(screen.getByRole('combobox'), 'fire')
@@ -175,7 +158,6 @@ describe('App', () => {
       expect(star('squirtle')).toHaveTextContent('☆')
     })
 
-    // El bug del filter con ===: al quitar uno se borraban todos los demás.
     it('quitar un favorito no toca los otros', async () => {
       const { user } = await renderApp()
       await user.click(star('bulbasaur'))
@@ -198,7 +180,6 @@ describe('App', () => {
       expect(JSON.parse(localStorage.getItem(FAVORITES_KEY))).toEqual(['squirtle', 'pidgey'])
     })
 
-    // Lo que vería alguien al recargar la página.
     it('recupera los favoritos guardados al arrancar', async () => {
       localStorage.setItem(FAVORITES_KEY, JSON.stringify(['charizard']))
 
@@ -265,7 +246,6 @@ describe('App', () => {
       expect(document.querySelectorAll('.card.is-selected')).toHaveLength(1)
     })
 
-    // Selección por id: la evolución marca también su tarjeta en la lista.
     it('pulsar una evolución en el detalle cambia de pokémon y marca su tarjeta', async () => {
       const { user } = await renderApp()
       await user.click(card('charizard'))
@@ -311,7 +291,6 @@ describe('App', () => {
       expect(imageSources().every(src => src.includes('/shiny/'))).toBe(true)
     })
 
-    // El contexto llega a todos: tarjetas, detalle, evoluciones y formas.
     it('también cambia el detalle, las evoluciones y las formas', async () => {
       const { user } = await renderApp()
       await user.click(card('charizard'))
@@ -320,7 +299,6 @@ describe('App', () => {
       await user.click(shinyButton())
 
       const detailSources = [...detail().querySelectorAll('img')].map(img => img.getAttribute('src'))
-      // 1 grande + 3 evoluciones + 3 formas
       expect(detailSources).toHaveLength(7)
       expect(detailSources.every(src => src.includes('/shiny/'))).toBe(true)
     })

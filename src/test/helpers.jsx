@@ -3,24 +3,10 @@ import { vi } from 'vitest'
 import { PokedexProvider } from '../context/PokedexProvider'
 import { usePokedex } from '../hooks/usePokedex'
 
-// AYUDAS PARA LOS TESTS
-// Piezas que se repiten en muchos archivos. Tres problemas que resuelven:
-//   1. componentes y hooks que leen el contexto necesitan un proveedor
-//   2. los tests no deben pedir nada a internet: se simula fetch
-//   3. jsdom no trae IntersectionObserver: se simula
-
-// --- 1. Contexto -----------------------------------------------------------
-
-// Pinta un componente dentro de <PokedexProvider>, como en main.jsx.
-// Sin esto, cualquier componente que llame a usePokedex() lanza su error.
 export function renderWithPokedex(ui) {
   return render(ui, { wrapper: PokedexProvider })
 }
 
-// Componente espía: enseña qué hay en el contexto y deja cambiarlo desde el
-// test, sin depender de otros componentes de la app.
-//   <PokedexProbe selectId={6} />
-// pinta el id seleccionado y un botón que selecciona el 6.
 export function PokedexProbe({ selectId }) {
   const { shiny, selected, toggleShiny, selectPokemon } = usePokedex()
 
@@ -34,9 +20,6 @@ export function PokedexProbe({ selectId }) {
   )
 }
 
-// --- 2. fetch --------------------------------------------------------------
-
-// Lo que devuelve fetch cuando va bien: un objeto con ok, status y json().
 function jsonResponse(data, status = 200) {
   return Promise.resolve({
     ok: status >= 200 && status < 300,
@@ -45,19 +28,10 @@ function jsonResponse(data, status = 200) {
   })
 }
 
-// Para una ruta que debe responder con un error del servidor:
-//   mockFetch({ [url]: httpError(404) })
 export function httpError(status) {
   return { __httpError: status }
 }
 
-// Simula fetch con un mapa { urlExacta: respuesta }. Responde al momento.
-//   - un objeto          -> respuesta 200 con ese JSON
-//   - httpError(404)     -> respuesta con ese código
-//   - new Error('...')   -> fallo de red (la promesa se rechaza)
-// Una url que no esté en el mapa falla con un mensaje que la nombra: así se
-// ve enseguida qué petición faltaba por simular.
-// Devuelve la función falsa, para comprobar con qué urls se la llamó.
 export function mockFetch(routes) {
   const fetchMock = vi.fn((url) => {
     if (!(url in routes)) return Promise.reject(new Error(`fetch sin simular: ${url}`))
@@ -72,12 +46,6 @@ export function mockFetch(routes) {
   return fetchMock
 }
 
-// Simula fetch SIN responder: cada petición se queda pendiente hasta que el
-// test decide. Sirve para probar el estado de carga, el orden de llegada y
-// la cancelación. Devuelve la lista de peticiones hechas; cada una tiene:
-//   url, signal, resolve(datos), resolveStatus(codigo), reject(error)
-// Igual que el fetch real, si se aborta la señal la promesa se rechaza con
-// un AbortError.
 export function mockFetchManual() {
   const calls = []
 
@@ -100,13 +68,6 @@ export function mockFetchManual() {
   return calls
 }
 
-// --- 3. IntersectionObserver ----------------------------------------------
-
-// Sustituye IntersectionObserver por uno falso que el test controla.
-//   const io = mockIntersectionObserver()
-//   io.active        -> observadores creados y aún no desconectados
-//   io.reachEnd()    -> simula que el centinela entra en pantalla
-//   io.leaveEnd()    -> simula que sale
 export function mockIntersectionObserver() {
   const observers = []
 
@@ -132,8 +93,6 @@ export function mockIntersectionObserver() {
   vi.stubGlobal('IntersectionObserver', FakeIntersectionObserver)
 
   const notify = (isIntersecting) => {
-    // act: avisa a React de que aquí puede cambiar estado, para que termine
-    // de repintar antes de seguir con el test.
     act(() => {
       observers
         .filter(observer => !observer.disconnected)

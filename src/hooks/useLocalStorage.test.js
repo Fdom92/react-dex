@@ -2,14 +2,6 @@ import { describe, expect, it } from 'vitest'
 import { act, renderHook } from '@testing-library/react'
 import { useLocalStorage } from './useLocalStorage'
 
-// HOOK CON ESTADO
-// El hook devuelve [value, setValue], así que result.current es ese array:
-//   result.current[0] -> el valor
-//   result.current[1] -> la función para cambiarlo
-// Llamar al setter cambia estado, por eso va dentro de act().
-// jsdom trae un localStorage de verdad (en memoria); setup.js lo vacía
-// después de cada test.
-
 const KEY = 'test:clave'
 
 describe('useLocalStorage', () => {
@@ -72,7 +64,6 @@ describe('useLocalStorage', () => {
   })
 
   describe('persistencia', () => {
-    // Simula recargar la página: se desmonta el hook y se monta otro nuevo.
     it('un hook nuevo con la misma clave recupera lo que guardó el anterior', () => {
       const first = renderHook(() => useLocalStorage(KEY, []))
       act(() => first.result.current[1](['mew']))

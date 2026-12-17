@@ -4,19 +4,6 @@ import userEvent from '@testing-library/user-event'
 import { Filters } from './Filters'
 import { TYPES } from '../constants'
 
-// EJEMPLO 2 · Componente
-// Se pinta el componente en un navegador simulado y se usa como lo haría una
-// persona: buscar algo en pantalla, escribir, hacer click.
-//
-// render   -> pinta el componente
-// screen   -> busca en lo pintado. Mejor por rol o texto (lo que ve el usuario)
-//             que por clase CSS: getByRole, getByLabelText, getByText
-// userEvent -> simula teclado y ratón. Siempre con await
-// vi.fn()  -> función falsa que apunta cómo la llaman; sirve para comprobar
-//             que el componente avisa al padre
-
-// Filters necesita las seis props para pintarse. Esta función las rellena con
-// valores por defecto y deja cambiar solo las que interesan en cada test.
 function renderFilters(props = {}) {
   const defaults = {
     search: '',

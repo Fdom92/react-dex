@@ -19,9 +19,6 @@ export default defineConfig([
     },
   },
   {
-    // La regla de react-refresh protege la recarga en caliente del navegador.
-    // Los tests y sus ayudas no pasan por ahí, y sí mezclan componentes de
-    // prueba con funciones en el mismo archivo.
     files: ['src/**/*.test.{js,jsx}', 'src/test/**'],
     rules: {
       'react-refresh/only-export-components': 'off',

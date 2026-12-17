@@ -4,10 +4,6 @@ import { charizardResponse, urls } from '../test/fixtures'
 import { httpError, mockFetch, mockFetchManual } from '../test/helpers'
 import { usePokemon } from './usePokemon'
 
-// usePokemon se apoya en useFetch. Aquí no se vuelve a probar la carga, los
-// errores ni la cancelación (eso está en useFetch.test.js): solo lo que este
-// hook añade, que es elegir la url y dar forma a la respuesta.
-
 describe('usePokemon', () => {
   it('sin id no pide nada y no hay pokémon', () => {
     const fetchMock = mockFetch({})
@@ -34,7 +30,6 @@ describe('usePokemon', () => {
     expect(result.current).toEqual({ pokemon: null, loading: true, error: null })
   })
 
-  // El componente recibe datos limpios y no necesita conocer la API.
   it('transforma la respuesta de la API a un objeto cómodo', async () => {
     mockFetch({ [urls.pokemon(6)]: charizardResponse })
 
@@ -59,8 +54,6 @@ describe('usePokemon', () => {
     })
   })
 
-  // El bug de "Objects are not valid as a React child": los tipos llegaban
-  // como objetos { type: { name } } y se pintaban tal cual.
   it('los tipos son textos, no los objetos de la API', async () => {
     mockFetch({ [urls.pokemon(6)]: charizardResponse })
 

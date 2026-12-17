@@ -5,9 +5,6 @@ import { FIRST_PAGE_NAMES, makeListResponse, urls } from '../test/fixtures'
 import { httpError, mockFetch, mockFetchManual } from '../test/helpers'
 import { useInfinitePokemonList } from './useInfinitePokemonList'
 
-// Este hook hace su propio fetch y ACUMULA las páginas.
-// loadMore cambia estado (la página), así que se llama dentro de act().
-
 describe('useInfinitePokemonList', () => {
   describe('primera página', () => {
     it('empieza cargando, sin pokémon y suponiendo que hay más', () => {
@@ -42,7 +39,6 @@ describe('useInfinitePokemonList', () => {
       expect(result.current.pokemons.map(p => p.name)).toEqual(FIRST_PAGE_NAMES)
     })
 
-    // total es cuántos hay en la API (data.count), no cuántos llevo cargados.
     it('guarda el total que dice la API', async () => {
       mockFetch({ [urls.list(0)]: makeListResponse(0, 1351) })
 
@@ -68,7 +64,6 @@ describe('useInfinitePokemonList', () => {
       expect(fetchMock.mock.calls.map(([url]) => url)).toEqual([urls.list(0), urls.list(1)])
     })
 
-    // El comportamiento que distingue a este hook del paginado.
     it('añade la página nueva a las anteriores en vez de sustituirlas', async () => {
       mockFetch({
         [urls.list(0)]: makeListResponse(0),
@@ -93,7 +88,6 @@ describe('useInfinitePokemonList', () => {
       act(() => result.current.loadMore())
 
       expect(result.current.loading).toBe(true)
-      // y no vacía la lista mientras tanto: así el scroll no salta
       expect(result.current.pokemons).toHaveLength(PAGE_SIZE)
     })
 
@@ -115,7 +109,6 @@ describe('useInfinitePokemonList', () => {
 
   describe('final de la lista', () => {
     it('hasMore pasa a false cuando ya está todo cargado', async () => {
-      // la API dice que solo hay 20: con la primera página ya está todo
       mockFetch({ [urls.list(0)]: makeListResponse(0, PAGE_SIZE) })
 
       const { result } = renderHook(() => useInfinitePokemonList())
@@ -166,7 +159,6 @@ describe('useInfinitePokemonList', () => {
       const calls = mockFetchManual()
       const { result } = renderHook(() => useInfinitePokemonList())
 
-      // pedir la siguiente antes de que llegue la primera cancela la primera
       act(() => result.current.loadMore())
       await new Promise(resolve => setTimeout(resolve, 20))
 

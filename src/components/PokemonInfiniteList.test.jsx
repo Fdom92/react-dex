@@ -4,13 +4,6 @@ import userEvent from '@testing-library/user-event'
 import { mockIntersectionObserver, renderWithPokedex } from '../test/helpers'
 import { PokemonInfiniteList } from './PokemonInfiniteList'
 
-// SCROLL INFINITO
-// jsdom no tiene IntersectionObserver ni scroll de verdad. Se sustituye por
-// uno falso (mockIntersectionObserver) y el test dice cuándo "se llega al
-// final" con io.reachEnd().
-// Hay que simularlo en TODOS los tests de este componente: sin él, el
-// efecto rompería con "IntersectionObserver is not defined".
-
 const pokemons = [
   { id: 1, name: 'bulbasaur' },
   { id: 4, name: 'charmander' },
@@ -32,7 +25,6 @@ function renderList(props = {}) {
   return { io, ...utils }
 }
 
-// La tarjeta (<li>) que contiene ese nombre.
 const card = (name) => screen.getByText(name).closest('li')
 
 describe('PokemonInfiniteList', () => {
@@ -59,7 +51,6 @@ describe('PokemonInfiniteList', () => {
   })
 
   describe('favoritos', () => {
-    // isFavorite se calcula por tarjeta: pasando el array entero salían todas.
     it('marca como favoritas solo las que están en la lista de favoritos', () => {
       renderList({ favorites: ['charmander'] })
 
@@ -133,7 +124,6 @@ describe('PokemonInfiniteList', () => {
       expect(onLoadMore).toHaveBeenCalledTimes(1)
     })
 
-    // El callback del observador también salta cuando el centinela SALE.
     it('no avisa cuando el centinela sale de pantalla', () => {
       const onLoadMore = vi.fn()
       const { io } = renderList({ onLoadMore })
@@ -143,7 +133,6 @@ describe('PokemonInfiniteList', () => {
       expect(onLoadMore).not.toHaveBeenCalled()
     })
 
-    // Sin esta guarda se pedía la página 1 antes de llegar la 0.
     it('mientras carga no observa nada', () => {
       const { io } = renderList({ loading: true })
 
@@ -156,7 +145,6 @@ describe('PokemonInfiniteList', () => {
       expect(io.active).toHaveLength(0)
     })
 
-    // Las dependencias del efecto: al cambiar loading se rehace el observador.
     it('vuelve a observar cuando termina la carga', () => {
       const onLoadMore = vi.fn()
       const { io, rerender } = renderList({ loading: true, onLoadMore })
@@ -192,7 +180,6 @@ describe('PokemonInfiniteList', () => {
       expect(io.active).toHaveLength(0)
     })
 
-    // El cleanup del efecto.
     it('desconecta el observador al desmontar', () => {
       const { io, unmount } = renderList()
 

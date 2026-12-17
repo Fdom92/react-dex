@@ -6,10 +6,6 @@ import { charizardRoutes, urls } from '../test/fixtures'
 import { httpError, mockFetch, mockFetchManual, PokedexProbe, renderWithPokedex } from '../test/helpers'
 import { PokemonDetail } from './PokemonDetail'
 
-// PokemonDetail no recibe props: lee del contexto qué pokémon está
-// seleccionado. Para seleccionar uno desde el test se usa el botón de
-// PokedexProbe, que llama a selectPokemon con el id indicado.
-
 function renderDetail(selectId = 6) {
   return renderWithPokedex(
     <>
@@ -34,7 +30,6 @@ describe('PokemonDetail', () => {
       expect(fetchMock).not.toHaveBeenCalled()
     })
 
-    // Los returns tempranos van dentro del <aside> para que no desaparezca.
     it('el panel existe aunque no haya nada seleccionado', () => {
       mockFetch({})
 
@@ -106,7 +101,6 @@ describe('PokemonDetail', () => {
       expect(screen.getByText('flying')).toHaveClass('type', 'type-flying')
     })
 
-    // La API da decímetros y hectogramos.
     it('convierte altura y peso a metros y kilos', async () => {
       await renderCharizard()
 
@@ -123,7 +117,6 @@ describe('PokemonDetail', () => {
       expect(screen.getByText('special-attack')).toBeInTheDocument()
     })
 
-    // Composición: el detalle incluye a EvolutionDetail.
     it('incluye la cadena de evoluciones y las formas', async () => {
       await renderCharizard()
 

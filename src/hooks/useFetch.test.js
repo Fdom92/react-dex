@@ -4,15 +4,6 @@ import { renderHook, waitFor } from '@testing-library/react'
 import { mockFetch, mockFetchManual, httpError } from '../test/helpers'
 import { useFetch } from './useFetch'
 
-// HOOK CON PETICIONES
-// Nunca se pide nada a internet: fetch se sustituye por uno falso.
-//   mockFetch({ url: datos })  -> responde al momento
-//   mockFetchManual()          -> deja las peticiones pendientes; el test
-//                                 decide cuándo y en qué orden responden
-// waitFor(() => expect(...))   -> reintenta la comprobación hasta que pasa.
-//                                 Hace falta porque la respuesta llega "más
-//                                 tarde", aunque sea un instante después.
-
 const URL_A = 'https://api.test/a'
 const URL_B = 'https://api.test/b'
 
@@ -72,7 +63,6 @@ describe('useFetch', () => {
   })
 
   describe('errores', () => {
-    // fetch NO falla con un 404: hay que mirar res.ok.
     it('convierte una respuesta 404 en error', async () => {
       mockFetch({ [URL_A]: httpError(404) })
 
@@ -106,7 +96,6 @@ describe('useFetch', () => {
       await waitFor(() => expect(result.current.data).toEqual({ id: 'b' }))
     })
 
-    // Mientras llega la nueva no se enseñan los datos de la anterior.
     it('al cambiar de url oculta los datos viejos y vuelve a cargar', async () => {
       const calls = mockFetchManual()
       const { result, rerender } = renderFetch(URL_A)
@@ -118,8 +107,6 @@ describe('useFetch', () => {
       expect(result.current).toEqual({ data: null, error: null, loading: true })
     })
 
-    // El bug del filtro por tipo: al volver a "Todos los tipos" seguían
-    // saliendo los datos del último tipo.
     it('al volver a url null no deja los datos anteriores', async () => {
       mockFetch({ [URL_A]: { id: 'a' } })
       const { result, rerender } = renderFetch(URL_A)
@@ -162,7 +149,6 @@ describe('useFetch', () => {
       expect(calls[0].signal.aborted).toBe(true)
     })
 
-    // Una petición cancelada a propósito no es un fallo.
     it('una petición cancelada no se convierte en error', async () => {
       const calls = mockFetchManual()
       const { result, rerender } = renderFetch(URL_A)
@@ -174,16 +160,10 @@ describe('useFetch', () => {
       expect(result.current.error).toBeNull()
     })
 
-    // En desarrollo, StrictMode monta -> desmonta -> monta: la primera
-    // petición se cancela y la segunda pide LA MISMA url. Si el AbortError de
-    // la primera se guardara, saldría como error de la url actual (el texto
-    // rojo que parpadeaba al cargar). El test anterior no lo detecta porque
-    // ahí la url cancelada ya no es la actual.
     it('con StrictMode, la cancelación del primer montaje no sale como error', async () => {
       const calls = mockFetchManual()
 
       const { result } = renderHook(() => useFetch(URL_A), { wrapper: StrictMode })
-      // margen para que el rechazo de la petición cancelada llegue al catch
       await new Promise(resolve => setTimeout(resolve, 20))
 
       expect(calls).toHaveLength(2)
@@ -191,8 +171,6 @@ describe('useFetch', () => {
       expect(result.current).toEqual({ data: null, error: null, loading: true })
     })
 
-    // La race condition: click rápido en A y luego en B. Gana siempre la
-    // última url pedida, llegue cuando llegue la respuesta de la primera.
     it('se queda con la última url aunque la primera responda después', async () => {
       const calls = mockFetchManual()
       const { result, rerender } = renderFetch(URL_A)
@@ -201,7 +179,6 @@ describe('useFetch', () => {
       calls[1].resolve({ id: 'b' })
       await waitFor(() => expect(result.current.data).toEqual({ id: 'b' }))
       calls[0].resolve({ id: 'a' })
-      // margen para que, si la respuesta vieja fuera a colarse, lo haga
       await new Promise(resolve => setTimeout(resolve, 20))
 
       expect(result.current).toEqual({ data: { id: 'b' }, error: null, loading: false })

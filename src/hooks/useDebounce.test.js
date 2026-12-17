@@ -2,14 +2,6 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { act, renderHook } from '@testing-library/react'
 import { useDebounce } from './useDebounce'
 
-// HOOK CON TEMPORIZADOR
-// renderHook -> ejecuta un hook sin tener que escribir un componente.
-//               result.current es lo que el hook devuelve en este momento.
-//               rerender(props) lo vuelve a ejecutar con otros argumentos.
-// vi.useFakeTimers -> el reloj lo controla el test: no se espera de verdad.
-// vi.advanceTimersByTime(ms) -> adelanta el reloj. Va dentro de act() porque
-//               al dispararse el temporizador el hook cambia su estado.
-
 function renderDebounce(value, delay) {
   return renderHook((props) => useDebounce(props.value, props.delay), {
     initialProps: { value, delay },
@@ -45,8 +37,6 @@ describe('useDebounce', () => {
     expect(result.current).toBe('pikachu')
   })
 
-  // El motivo de existir del hook: mientras se teclea, cada cambio cancela
-  // el temporizador anterior. Solo cuenta el último.
   it('si el valor cambia antes de tiempo, el retraso vuelve a empezar', () => {
     const { result, rerender } = renderDebounce('p', 300)
 
@@ -55,7 +45,6 @@ describe('useDebounce', () => {
     rerender({ value: 'pik', delay: 300 })
     act(() => vi.advanceTimersByTime(200))
 
-    // han pasado 400 ms desde 'pi', pero solo 200 desde 'pik'
     expect(result.current).toBe('p')
 
     act(() => vi.advanceTimersByTime(100))
@@ -102,8 +91,6 @@ describe('useDebounce', () => {
     expect(result.current).toBe('b')
   })
 
-  // El cleanup del efecto: sin clearTimeout quedaría un temporizador vivo
-  // intentando cambiar el estado de un componente que ya no existe.
   it('cancela el temporizador pendiente al desmontar', () => {
     const { rerender, unmount } = renderDebounce('a', 300)
     rerender({ value: 'b', delay: 300 })

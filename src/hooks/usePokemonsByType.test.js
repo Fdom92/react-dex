@@ -5,7 +5,6 @@ import { httpError, mockFetch, mockFetchManual } from '../test/helpers'
 import { usePokemonsByType } from './usePokemonsByType'
 
 describe('usePokemonsByType', () => {
-  // names: null significa "sin filtro", distinto de [] ("ningún pokémon").
   it('sin tipo no pide nada y names es null', () => {
     const fetchMock = mockFetch({})
 

@@ -3,15 +3,6 @@ import { fireEvent, render, screen } from '@testing-library/react'
 import { getImageUrl } from '../constants'
 import { PokemonImage } from './PokemonImage'
 
-// IMAGEN CON RESERVAS
-// jsdom no descarga imágenes, así que nunca falla ni carga ninguna.
-// fireEvent.error(img) lanza a mano el evento que el navegador dispararía
-// con un 404: es la forma de simular "esta imagen no existe".
-//
-// (userEvent simula lo que hace una persona: teclear, hacer click.
-//  fireEvent lanza un evento suelto; sirve para lo que no hace una persona,
-//  como que falle una imagen.)
-
 describe('PokemonImage', () => {
   describe('cuando la imagen carga', () => {
     it('pinta el arte normal', () => {
@@ -49,8 +40,6 @@ describe('PokemonImage', () => {
   })
 
   describe('reservas con shiny apagado', () => {
-    // El bug: la lista repetía la url normal, el src no cambiaba y el
-    // navegador no volvía a intentarlo. Se quedaba el icono roto.
     it('si falla la normal, pasa directo al hueco', () => {
       render(<PokemonImage id={10264} shiny={false} alt='koraidon-limited-build' />)
 
@@ -69,7 +58,6 @@ describe('PokemonImage', () => {
       expect(container.querySelector('img')).toBeNull()
     })
 
-    // Para un lector de pantalla sigue siendo "la imagen de X".
     it('conserva el nombre accesible del pokémon', () => {
       render(<PokemonImage id={10264} shiny={false} alt='koraidon-limited-build' />)
 
@@ -80,8 +68,6 @@ describe('PokemonImage', () => {
   })
 
   describe('reinicio con key', () => {
-    // Quien usa el componente pone key={`${id}-${shiny}`}. Al cambiar la key
-    // React crea un componente nuevo, con el contador de fallos a cero.
     it('con otra key vuelve a intentar la imagen desde el principio', () => {
       const { rerender } = render(<PokemonImage key='10264-false' id={10264} shiny={false} alt='sin imagen' />)
       fireEvent.error(screen.getByRole('img'))
@@ -92,9 +78,6 @@ describe('PokemonImage', () => {
       expect(screen.getByRole('img', { name: 'pikachu' })).toHaveAttribute('src', getImageUrl(25, false))
     })
 
-    // Lo que pasaba antes de poner la key: el contador se quedaba pegado y
-    // el siguiente pokémon salía con el hueco sin haberlo intentado.
-    // Este test documenta POR QUÉ hace falta la key.
     it('sin cambiar la key, el fallo anterior se arrastra al siguiente pokémon', () => {
       const { rerender } = render(<PokemonImage id={10264} shiny={false} alt='sin imagen' />)
       fireEvent.error(screen.getByRole('img'))

@@ -5,10 +5,6 @@ import { getImageUrl } from '../constants'
 import { PokedexProbe, renderWithPokedex } from '../test/helpers'
 import { PokemonCard } from './PokemonCard'
 
-// COMPONENTE QUE LEE EL CONTEXTO
-// PokemonCard llama a usePokedex(), así que hay que pintarlo dentro del
-// proveedor: renderWithPokedex en vez de render.
-
 const pikachu = { id: 25, name: 'pikachu' }
 
 function renderCard(props = {}) {
@@ -65,7 +61,6 @@ describe('PokemonCard', () => {
       expect(onSelect).toHaveBeenCalledWith(25)
     })
 
-    // El bug de onClick={onSelect(...)}: se llamaba al pintar, sin click.
     it('no avisa al pintarse, solo al hacer click', () => {
       const onSelect = vi.fn()
 
@@ -107,7 +102,6 @@ describe('PokemonCard', () => {
       expect(onToggleFavorite).toHaveBeenCalledWith('pikachu')
     })
 
-    // stopPropagation: la estrella está dentro del <li> clicable.
     it('pulsar la estrella no selecciona la tarjeta', async () => {
       const user = userEvent.setup()
       const onSelect = vi.fn()

@@ -3,11 +3,6 @@ import { act, renderHook } from '@testing-library/react'
 import { PokedexProvider } from '../context/PokedexProvider'
 import { usePokedex } from './usePokedex'
 
-// CONTEXTO
-// Un hook que lee un contexto necesita un proveedor por encima.
-// renderHook admite `wrapper`: un componente que envuelve al hook.
-// Aquí se prueban juntos el proveedor (el estado) y el hook (la lectura).
-
 function renderPokedex() {
   return renderHook(() => usePokedex(), { wrapper: PokedexProvider })
 }
@@ -15,8 +10,6 @@ function renderPokedex() {
 describe('usePokedex', () => {
   describe('sin proveedor', () => {
     it('lanza un error que explica qué falta', () => {
-      // React escribe el error en consola además de lanzarlo; se silencia
-      // para que no ensucie la salida de los tests.
       vi.spyOn(console, 'error').mockImplementation(() => {})
 
       expect(() => renderHook(() => usePokedex())).toThrow(

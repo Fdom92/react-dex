@@ -1,13 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { getIdFromUrl, getImageUrl } from './constants'
 
-// EJEMPLO 1 · Función pura
-// Lo más simple de probar: entra un valor, sale otro. Sin React ni navegador.
-//
-// describe -> agrupa los tests de una misma cosa
-// it       -> un caso concreto; el texto dice qué debe pasar
-// expect   -> la comprobación: expect(loQueSale).toBe(loQueEspero)
-
 describe('getIdFromUrl', () => {
   it('saca el id del final de la url', () => {
     expect(getIdFromUrl('https://pokeapi.co/api/v2/pokemon/25/')).toBe(25)
@@ -18,7 +11,6 @@ describe('getIdFromUrl', () => {
   })
 
   it('devuelve un número, no un texto', () => {
-    // toBe compara con ===, así que '25' no pasaría.
     expect(getIdFromUrl('https://pokeapi.co/api/v2/pokemon-species/6/')).toBe(6)
   })
 })

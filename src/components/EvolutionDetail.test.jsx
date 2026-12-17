@@ -6,15 +6,6 @@ import { charizardRoutes, urls } from '../test/fixtures'
 import { httpError, mockFetch, mockFetchManual, PokedexProbe, renderWithPokedex } from '../test/helpers'
 import { EvolutionDetail } from './EvolutionDetail'
 
-// COMPONENTE QUE PIDE SUS DATOS
-// EvolutionDetail llama a useEvolution, que hace dos peticiones encadenadas.
-// Los datos llegan después del primer render, así que se busca con findBy...
-// en vez de getBy...:
-//   getBy   -> tiene que estar YA; si no, falla
-//   findBy  -> espera hasta que aparezca (devuelve una promesa: lleva await)
-//   queryBy -> como getBy pero devuelve null; para comprobar que algo NO está
-
-// El pokémon tal como lo entrega usePokemon.
 const charizard = { id: 6, name: 'charizard', speciesUrl: urls.species(6) }
 const charmander = { id: 4, name: 'charmander', speciesUrl: urls.species(4) }
 
@@ -27,7 +18,6 @@ function renderEvolutions(pokemon = charizard) {
   )
 }
 
-// Los botones de la cadena de evoluciones (no los de las formas).
 async function findEvolutionButtons() {
   await screen.findByRole('button', { name: 'charizard' })
   const [chainList] = screen.getAllByRole('list')
@@ -82,7 +72,6 @@ describe('EvolutionDetail', () => {
       expect(screen.getByText('Nv. 36')).toBeInTheDocument()
     })
 
-    // index > 0: delante de la forma base no hay flecha.
     it('hay una flecha menos que evoluciones', async () => {
       mockFetch(charizardRoutes)
       renderEvolutions()
@@ -124,7 +113,6 @@ describe('EvolutionDetail', () => {
       expect(screen.getByText('gmax')).toBeInTheDocument()
     })
 
-    // El texto visible es el corto; el nombre accesible, el completo.
     it('cada forma tiene como nombre accesible el nombre completo', async () => {
       mockFetch(charizardRoutes)
       renderEvolutions(charizard)
@@ -132,7 +120,6 @@ describe('EvolutionDetail', () => {
       expect(await screen.findByRole('button', { name: 'charizard-mega-x' })).toHaveTextContent('mega-x')
     })
 
-    // forms.length > 0 &&: sin formas no sale ni el título ni un "0" suelto.
     it('no pinta la sección si el pokémon no tiene formas', async () => {
       mockFetch(charizardRoutes)
       renderEvolutions(charmander)
@@ -165,7 +152,6 @@ describe('EvolutionDetail', () => {
       expect(screen.getByLabelText('seleccionado')).toHaveTextContent('10034')
     })
 
-    // La flecha es decorativa: tuvo un onClick por error.
     it('pulsar una flecha no selecciona nada', async () => {
       const user = userEvent.setup()
       mockFetch(charizardRoutes)

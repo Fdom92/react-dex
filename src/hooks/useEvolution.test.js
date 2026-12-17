@@ -10,13 +10,6 @@ import {
 import { httpError, mockFetch, mockFetchManual } from '../test/helpers'
 import { flattenChain, useEvolution } from './useEvolution'
 
-// DATOS DE PRUEBA
-// Árboles con la forma que devuelve la API en /evolution-chain, recortados a
-// los campos que lee flattenChain: species, evolution_details y evolves_to.
-// Escritos a mano: el test no pide nada a la red, así es rápido y siempre
-// da el mismo resultado.
-
-// Cadena lineal, todo por nivel.
 const charmanderChain = {
   species: { name: 'charmander', url: 'https://pokeapi.co/api/v2/pokemon-species/4/' },
   evolution_details: [],
@@ -53,8 +46,6 @@ const testChain = {
   ],
 }
 
-// Sin nivel: pichu evoluciona por amistad (la API lo da como level-up sin
-// min_level) y pikachu con una piedra.
 const pichuChain = {
   species: { name: 'pichu', url: 'https://pokeapi.co/api/v2/pokemon-species/172/' },
   evolution_details: [],
@@ -73,7 +64,6 @@ const pichuChain = {
   ],
 }
 
-// Ramas: varias evoluciones en el mismo nivel del árbol (recortado a tres).
 const eeveeChain = {
   species: { name: 'eevee', url: 'https://pokeapi.co/api/v2/pokemon-species/133/' },
   evolution_details: [],
@@ -96,19 +86,11 @@ const eeveeChain = {
   ],
 }
 
-// Un pokémon que no evoluciona.
 const taurosChain = {
   species: { name: 'tauros', url: 'https://pokeapi.co/api/v2/pokemon-species/128/' },
   evolution_details: [],
   evolves_to: [],
 }
-
-// Cada test comprueba UNA cosa. Para eso saco del resultado solo lo que
-// interesa (.map a nombres, a etiquetas...) en vez de comparar siempre todo.
-//
-// toEqual compara el contenido de arrays y objetos. toBe exige que sea el
-// mismo objeto en memoria, y flattenChain crea uno nuevo cada vez: con toBe
-// fallaría siempre.
 
 describe('flattenChain', () => {
   describe('forma del resultado', () => {
@@ -130,7 +112,6 @@ describe('flattenChain', () => {
       expect(flattenChain(taurosChain)).toHaveLength(1)
     })
 
-    // El bug de mi primera versión: solo miraba un nivel y faltaba charizard.
     it('recorre todos los niveles, de la forma base a la última', () => {
       const names = flattenChain(charmanderChain).map(ev => ev.name)
 
@@ -177,11 +158,6 @@ describe('flattenChain', () => {
   })
 })
 
-// EL HOOK
-// useEvolution recibe el pokémon ya transformado (el que devuelve usePokemon)
-// y encadena dos peticiones: especie -> cadena de evoluciones.
-// Para darle esa forma se reutiliza la respuesta de prueba, quedándose con
-// los campos que el hook usa.
 const charizard = { id: charizardResponse.id, name: 'charizard', speciesUrl: urls.species(6) }
 const charmander = { id: charmanderResponse.id, name: 'charmander', speciesUrl: urls.species(4) }
 
@@ -205,7 +181,6 @@ describe('useEvolution', () => {
       expect(calls[0].url).toBe(urls.species(6))
     })
 
-    // La segunda url sale de la respuesta de la primera: no se puede pedir antes.
     it('pide la cadena solo cuando ha llegado la especie', async () => {
       const calls = mockFetchManual()
       renderHook(() => useEvolution(charizard))
@@ -270,7 +245,6 @@ describe('useEvolution', () => {
       ])
     })
 
-    // El filtro que puse al revés: solo salía el pokémon base.
     it('no incluye la forma por defecto, que ya sale en la cadena', async () => {
       mockFetch(charizardRoutes)
 
@@ -289,7 +263,6 @@ describe('useEvolution', () => {
       expect(result.current.forms).toEqual([])
     })
 
-    // Las formas dependen solo de la especie: están antes que las evoluciones.
     it('las formas están disponibles en cuanto llega la especie', async () => {
       const calls = mockFetchManual()
       const { result } = renderHook(() => useEvolution(charizard))
