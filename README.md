@@ -1,29 +1,46 @@
-# ex-pokedex
+# react-dex
 
-Proyecto extra para practicar `useState`, `useEffect` y custom hooks con [PokeAPI](https://pokeapi.co/).
+A Pokédex built with React 19 on top of [PokeAPI](https://pokeapi.co/).
+I built it to learn React after 8+ years of Angular. The UI is in Spanish.
 
-Los estilos (`App.css`) y el cableado de `App.jsx` están hechos. Faltan los componentes y los hooks: busca los `TODO`. Cada componente lista sus props y las clases CSS que puede usar.
+**Live demo:** https://fdom92.github.io/react-dex/
 
-## Fases
+## What it does
 
-| Fase | Objetivo | Archivos |
-|---|---|---|
-| 1 | Lista paginada | `hooks/useFetch.js`, `hooks/usePokemonList.js`, `components/PokemonList.jsx`, `components/PokemonCard.jsx`, `components/Pagination.jsx` |
-| 2 | Detalle al hacer click + cancelar peticiones | `hooks/usePokemon.js`, `hooks/useFetch.js` (AbortController), `components/PokemonDetail.jsx` |
-| 3 | Buscador con debounce | `components/Filters.jsx`, `hooks/useDebounce.js`, `App.jsx` (filteredPokemons) |
-| 4 | Favoritos persistentes | `hooks/useLocalStorage.js`, `App.jsx` (toggleFavorite, filteredPokemons) |
-| 5 | Filtro por tipo | hook nuevo `usePokemonsByType`, `App.jsx` (filteredPokemons) |
+- Infinite list of Pokémon, loaded page by page as you scroll (`IntersectionObserver`)
+- Search by name (debounced) and filter by type
+- Detail view with stats, alternative forms and evolution chain
+- Favourites saved in `localStorage`, plus a shiny toggle
 
-Cada hook y componente tiene `console.log('... sin implementar')`. Bórralo al implementarlo.
+## Technical notes
 
-## Endpoints
+- **No stale responses:** `useFetch` cancels the previous request with `AbortController`
+  when the URL changes, so a slow response can never overwrite a newer one.
+- **Derived loading state:** `loading` is computed by comparing the requested URL with the
+  URL of the stored result, instead of keeping a separate `useState` in sync.
+- **React Compiler** handles memoization, so there is no hand-written `useMemo`/`useCallback`.
+- **Custom hooks** keep data fetching and browser APIs out of the components
+  (`useFetch`, `useDebounce`, `useLocalStorage`, `useInfinitePokemonList`, `useEvolution`, ...).
 
-- Lista: `https://pokeapi.co/api/v2/pokemon?limit=20&offset=0`
-- Detalle: `https://pokeapi.co/api/v2/pokemon/{name}`
-- Por tipo: `https://pokeapi.co/api/v2/type/{type}`
+## Testing
 
-## Arrancar
+Vitest + Testing Library, around 200 tests, with `fetch` stubbed by fixtures.
+Queries go through roles and labels (`getByRole`), and interactions through `userEvent`.
 
 ```bash
+npm ci
+npm run test:run
+```
+
+## Run locally
+
+```bash
+npm ci
 npm run dev
 ```
+
+## Status
+
+Started from a guided learning exercise: styles and the initial `App` wiring were provided,
+and I implemented the hooks and components. Next steps: TypeScript migration, URL state,
+error boundaries and accessibility work.
