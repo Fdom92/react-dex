@@ -3,6 +3,8 @@ import babel from '@rolldown/plugin-babel'
 import { defineConfig } from 'vitest/config'
 
 export default defineConfig({
+  // GitHub Pages serves the app from /react-dex/
+  base: '/react-dex/',
   plugins: [
     react(),
     babel({ presets: [reactCompilerPreset()] })
